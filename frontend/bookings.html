@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis reservas</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head><body>
+  <nav><div class="navin container"><div class="brand">✈️ Reservas Aéreas</div>
+    <div class="row"><a class="btn ghost" href="./search.html">Buscar vuelos</a><button class="btn ghost" id="btnLogout">Salir</button></div></div></nav>
+  <main class="container">
+    <div class="card">
+      <div class="row"><h2>Mis reservas</h2><button class="btn ghost" id="btnReload">Actualizar</button></div>
+      <div id="list" class="list" style="margin-top:10px"></div>
+      <p id="msg" class="muted"></p>
+    </div>
+  </main>
+  <script type="module">
+    import { requireAuth, logout } from './assets/protect.js';
+    import { listBookings } from './assets/app.js';
+    const $ = (id)=>document.getElementById(id);
+
+    requireAuth();
+
+    async function load(){
+      $('list').innerHTML=''; $('msg').textContent='';
+      try{
+        const items = await listBookings();
+        if(items.length===0){ $('list').innerHTML = `<div class='muted'>No hay reservas</div>`; return; }
+        const fmt = (n)=>Number(n).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+        for(const b of items){
+          const div=document.createElement('div'); div.className='item';
+          div.innerHTML = `<div class='row'>
+            <div><div><strong>#${b.id}</strong> • <code>${b.offer_id}</code></div>
+                 <div class='muted'>${b.origin} → ${b.destination} • ${b.departure_date}</div></div>
+            <div class='right'><div class='muted'>${b.created_at}</div><div style='font-weight:800;'>${fmt(b.total_amount)} ${b.currency}</div></div>
+          </div>`;
+          $('list').appendChild(div);
+        }
+      }catch(e){ $('msg').textContent = e.message; $('msg').className='muted err'; }
+    }
+
+    document.getElementById('btnReload').onclick = load;
+    document.getElementById('btnLogout').onclick = logout;
+    load();
+  </script>
+</body></html>
